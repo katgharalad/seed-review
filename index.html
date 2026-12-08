@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC analyst task review</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root { --bg:#121417; --panel:#1b1e23; --panel2:#22262c; --line:#30353d; --ink:#e7e9ec; --muted:#9aa1ab; --accent:#8ab4f8;
+  --accent-ink:#0f1b2d; --ok:#81c995; --warn:#fdd663; --bad:#f28b82; --chip:#2a2f36; }
+* { box-sizing:border-box; }
+html,body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+header { height:48px; display:flex; align-items:center; gap:12px; padding:0 16px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:5; }
+header .title { font-weight:600; }
+header .who { margin-left:auto; color:var(--muted); font-size:13px; }
+header button { margin-left:8px; }
+main { max-width:1100px; margin:0 auto; padding:20px 16px 80px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px; }
+.narrow { max-width:420px; margin:10vh auto 0; }
+h1 { font-size:22px; margin:0 0 6px; font-weight:600; } h2 { font-size:17px; margin:22px 0 8px; font-weight:600; }
+h3 { font-size:14px; margin:0; font-weight:600; }
+p { margin:6px 0 10px; } .muted { color:var(--muted); } .small { font-size:12px; }
+label.f { display:block; font-size:12px; color:var(--muted); margin:12px 0 4px; }
+input[type=text], input[type=password], textarea, select { width:100%; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font:inherit; }
+textarea { min-height:70px; resize:vertical; }
+button { font:inherit; color:var(--ink); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:6px 12px; cursor:pointer; }
+button:hover { border-color:var(--accent); } button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; }
+button.link { background:none; border:none; color:var(--accent); padding:0; }
+button.sel { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.err { color:var(--bad); margin-top:10px; min-height:1.2em; }
+.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.spacer { flex:1; }
+.tasks { display:grid; gap:10px; margin-top:14px; }
+.task { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 16px; align-items:center; }
+.task .meta { color:var(--muted); font-size:13px; }
+.steps { display:flex; gap:6px; flex-wrap:wrap; }
+.pill { font-size:12px; padding:1px 8px; border-radius:10px; background:var(--chip); color:var(--muted); white-space:nowrap; }
+.pill.done { background:rgba(129,201,149,.15); color:var(--ok); } .pill.part { background:rgba(253,214,99,.12); color:var(--warn); }
+.bar { height:6px; background:var(--chip); border-radius:3px; overflow:hidden; } .bar > i { display:block; height:100%; background:var(--accent); }
+.tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:14px 0 16px; flex-wrap:wrap; }
+.tab { border:none; border-bottom:2px solid transparent; border-radius:0; background:none; padding:8px 12px; color:var(--muted); }
+.tab.on { color:var(--ink); border-bottom-color:var(--accent); } .tab .ck { color:var(--ok); margin-left:4px; }
+.msg { border-left:3px solid var(--line); padding:6px 0 6px 12px; margin:8px 0; }
+.msg.mid { border-left-color:var(--warn); }
+.msg pre, pre.text { white-space:pre-wrap; word-wrap:break-word; font:13px/1.5 ui-monospace,Menlo,monospace; margin:6px 0 0; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; max-height:420px; overflow:auto; }
+ul.tight { margin:6px 0; padding-left:20px; }
+.assets { display:grid; grid-template-columns:minmax(220px,320px) minmax(0,1fr); gap:14px; }
+.tree { max-height:70vh; overflow:auto; font-size:13px; }
+.tree details { margin-left:10px; } .tree summary { cursor:pointer; color:var(--ink); padding:2px 0; }
+.tree .file { display:block; width:100%; text-align:left; border:none; background:none; padding:2px 6px; margin-left:10px; color:var(--muted); border-radius:4px; }
+.tree .file.on, .tree .file:hover { background:var(--panel2); color:var(--ink); }
+.viewer video, .viewer img { max-width:100%; max-height:70vh; border-radius:6px; background:#000; display:block; }
+.sheet { max-height:65vh; overflow:auto; border:1px solid var(--line); border-radius:6px; background:var(--bg); }
+.sheet table { border-collapse:collapse; font-size:12px; } .sheet td { border:1px solid var(--line); padding:2px 6px; white-space:nowrap; }
+.sheettabs { margin:0 0 8px; } .sheettabs .tab { font-size:12px; padding:4px 8px; }
+.viewer audio { width:100%; } .viewer iframe { width:100%; height:60vh; border:0; border-radius:6px; background:#000; }
+.crit { margin:10px 0; } .crit .head { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+.cid { font:12px ui-monospace,Menlo,monospace; color:var(--muted); }
+.imp button { min-width:32px; padding:3px 0; } .saved { font-size:12px; color:var(--ok); min-width:60px; }
+details.more { margin-top:8px; } details.more summary { cursor:pointer; color:var(--accent); font-size:13px; }
+dl.kv { display:grid; grid-template-columns:minmax(120px,190px) minmax(0,1fr); gap:4px 12px; margin:8px 0; font-size:13px; }
+dl.kv dt { color:var(--muted); } dl.kv dd { margin:0; }
+.rule { border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin:10px 0; background:var(--panel2); }
+.rule .opt { display:block; margin:4px 0; } .ex { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 190px)); gap:10px; margin:8px 0; }
+.ex figure { margin:0; } .ex img { width:100%; border-radius:4px; } .ex figcaption { font-size:12px; color:var(--muted); }
+.group { margin-top:18px; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+.toast { position:fixed; bottom:16px; right:16px; background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:8px 12px; display:none; }
+@media (max-width: 760px) { .assets { grid-template-columns:1fr; } .task { grid-template-columns:1fr; } dl.kv { grid-template-columns:1fr; } .ex { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header><span class="title">VC analyst task review</span><span class="who" id="who"></span></header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+<script>window.PORTAL_API = 'https://script.google.com/macros/s/AKfycbyirYFPF_6emln0z5n0x7miNULwb0j2HYq-Rk5WeiSD6mtvDuwv9E3StcrxJr-RtxRx/exec';</script>
+<script>
+var ACCESS_CODE = '';
+(function () {
+var S = { token: null, name: null, task: null, stage: 1, asset: null, saveTimers: {} };
+var KEY = 'seed_vc_review_session';
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (window.PORTAL_API) return fetch(window.PORTAL_API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { if (!r.ok) throw new Error('The server did not answer (' + r.status + '). Please try again.'); return r.json(); },
+          function () { throw new Error('Could not reach the server. Check your connection and try again.'); })
+    .then(function (j) { if (j.error) throw j.error; return j.result; }, function (e) { throw e && e.message ? e.message : String(e); });
+  return new Promise(function (res, rej) {
+    var r = google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(e && e.message ? e.message : String(e)); });
+    r[fn].apply(r, args);
+  });
+}
+function toast(t) { var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, 2500); }
+function store() { try { localStorage.setItem(KEY, JSON.stringify({ token: S.token, name: S.name })); } catch (e) {} }
+function fail(e) {
+  if (/sign in again|not active/i.test(e)) { try { localStorage.removeItem(KEY); } catch (x) {} S.token = null; return showLogin(e); }
+  toast(e);
+}
+
+// ------------------------------------------------------------------ sign in
+function showLogin(msg) {
+  $('who').textContent = '';
+  $('app').innerHTML = '<div class="card narrow"><h1>Welcome</h1><p>Sign in with the username and password you were sent. ' +
+    'Your answers save automatically, and you can close this page and come back later with the same username and password.</p>' +
+    '<form id="lf"><label class="f" for="nm">Username</label><input type="text" id="nm" autocomplete="username" autocapitalize="none" spellcheck="false">' +
+    '<label class="f" for="ac">Password</label><input type="password" id="ac" autocomplete="current-password">' +
+    '<div class="row" style="margin-top:16px"><button class="primary" id="go" type="submit">Sign in</button></div></form><div class="err" id="err">' + esc(msg || '') + '</div></div>';
+  $('lf').onsubmit = function (ev) {
+    ev.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
+    call('login', $('nm').value, $('ac').value).then(function (r) { S.token = r.token; S.name = r.name; store(); showHome(); },
+      function (e) { $('go').disabled = false; $('err').textContent = e; });
+  };
+}
+
+// ------------------------------------------------------------------ home
+function stepPills(p) {
+  var c = p.checklist_done >= p.checklist_total ? 'done' : (p.checklist_done ? 'part' : '');
+  return '<span class="pill ' + (p.read ? 'done' : '') + '">1 Read</span><span class="pill ' + (p.assets ? 'done' : '') + '">2 Assets</span>' +
+    '<span class="pill ' + c + '">3 Checklist ' + p.checklist_done + '/' + p.checklist_total + '</span><span class="pill ' + (p.opinion ? 'done' : '') + '">4 Opinion</span>';
+}
+function frac(p) { return ((p.read ? 1 : 0) + (p.assets ? 1 : 0) + (p.checklist_total ? p.checklist_done / p.checklist_total : 0) + (p.opinion ? 1 : 0)) / 4; }
+function showHome() {
+  S.task = null;
+  call('getHome', S.token).then(function (h) {
+    $('who').innerHTML = esc(h.name) + ' <button class="link" id="out">Sign out</button>';
+    $('out').onclick = function () { try { localStorage.removeItem(KEY); } catch (e) {} S.token = null; showLogin(); };
+    var done = h.tasks.filter(function (t) { return frac(t.progress) >= 0.999; }).length;
+    var all = h.tasks.reduce(function (a, t) { return a + frac(t.progress); }, 0) / Math.max(1, h.tasks.length);
+    var html = '<h1>Tasks to review</h1><p class="muted">Each task puts an AI analyst at a real moment in a venture fund\'s work, with the files the fund had then. ' +
+      'For each one: read the task, look at the material, review the marking checklist, then give your opinion. Your work saves as you go.</p>' +
+      '<div class="row"><span>' + done + ' of ' + h.tasks.length + ' tasks complete</span><div class="bar" style="width:220px"><i style="width:' + Math.round(all * 100) + '%"></i></div>' +
+      '<span class="spacer"></span><button id="sug">Suggest a task</button></div><div class="tasks">';
+    h.tasks.forEach(function (t) {
+      var f = frac(t.progress), status = f >= 0.999 ? 'Complete' : f > 0 ? 'In progress' : 'Not started';
+      html += '<div class="card task"><div><h3>' + esc(t.title) + '</h3><div class="meta">' + esc(t.persona) + '</div>' +
+        '<div class="steps" style="margin-top:8px">' + stepPills(t.progress) + '</div></div>' +
+        '<div class="row"><span class="pill ' + (f >= 0.999 ? 'done' : f > 0 ? 'part' : '') + '">' + status + '</span>' +
+        '<button class="primary" data-open="' + esc(t.id) + '">' + (f > 0 ? 'Continue' : 'Open') + '</button></div></div>';
+    });
+    html += '</div><p class="small muted" style="margin-top:14px">' + (h.suggestions ? 'Thank you: you have suggested ' + h.suggestions + ' task' + (h.suggestions > 1 ? 's' : '') + '.' : '') + '</p>';
+    $('app').innerHTML = html;
+    $('sug').onclick = showSuggest;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (b) { b.onclick = function () { openTask(b.getAttribute('data-open')); }; });
+  }, fail);
+}
+
+// ------------------------------------------------------------------ task
+function openTask(id, stage) {
+  call('getTask', S.token, id).then(function (t) { S.task = t; S.asset = null; drawTask(stage || firstOpenStage(t)); window.scrollTo(0, 0); }, fail);
+}
+function firstOpenStage(t) {
+  if (!t.saved.stages.read) return 1; if (!t.saved.stages.assets) return 2;
+  if (Object.keys(t.saved.criteria).length < t.checklist.length) return 3; return 4;
+}
+function drawTask(stage) {
+  var t = S.task; S.stage = stage;
+  var done = { 1: t.saved.stages.read, 2: t.saved.stages.assets, 3: Object.keys(t.saved.criteria).length >= t.checklist.length,
+               4: !!(t.saved.opinion && t.saved.opinion.task_valid && t.saved.opinion.rubric_valid) };
+  var names = ['Read the task', 'See the assets', 'Read the marking checklist', 'Give your opinion'];
+  var html = '<button class="link" id="back">&larr; All tasks</button><h1 style="margin-top:8px">' + esc(t.title) + '</h1>' +
+    '<div class="muted small">Task ' + esc(t.id) + ' · version ' + esc(t.package_version) + ' · checklist ' + esc(t.rubric_version) + '</div><div class="tabs" role="tablist">';
+  names.forEach(function (n, i) { html += '<button class="tab' + (stage === i + 1 ? ' on' : '') + '" role="tab" data-st="' + (i + 1) + '">' + (i + 1) + '. ' + n + (done[i + 1] ? '<span class="ck">&#10003;</span>' : '') + '</button>'; });
+  html += '</div><div id="stage"></div>';
+  $('app').innerHTML = html;
+  $('back').onclick = showHome;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-st]'), function (b) { b.onclick = function () { drawTask(+b.getAttribute('data-st')); }; });
+  [null, stageRead, stageAssets, stageChecklist, stageOpinion][stage]();
+}
+function next(stage, mark) {
+  var go = function () { drawTask(stage); window.scrollTo(0, 0); };
+  if (!mark) return go();
+  call('markStage', S.token, S.task.id, mark).then(function () { S.task.saved.stages[mark] = true; go(); }, fail);
+}
+
+function stageRead() {
+  var t = S.task, h = '<div class="card"><h2 style="margin-top:0">Who the analyst is</h2><p>' + esc(t.persona) + '</p>' +
+    '<h2>Background</h2><p>' + esc(t.common_background) + '</p><p>' + esc(t.background) + '</p>' +
+    '<h2>The partner\'s request, word for word as the analyst sees it</h2>';
+  var lastStep = null;
+  t.turns.forEach(function (m) {
+    if (m.step && m.step !== lastStep) { h += '<div class="group">Turn ' + esc(m.step.replace(/^s0?/, '').split('_')[0]) + '</div>'; lastStep = m.step; }
+    h += '<div class="msg' + (m.midturn ? ' mid' : '') + '"><div class="small muted">' + (m.time_utc ? esc(m.time_utc) + (/:/.test(m.time_utc) ? ' UTC' : '') : '') + (m.note ? ' · ' + esc(m.note) : '') + '</div><pre>' + esc(m.text) + '</pre></div>';
+  });
+  h += '<h2>What the analyst is expected to deliver</h2><ul class="tight">' + t.deliverables.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' +
+    '<h2>Limits of this reconstruction</h2><ul class="tight">' + t.common_limits.concat(t.limitations).map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' +
+    '<div class="row" style="margin-top:16px"><span class="spacer"></span><button class="primary" id="nx">I\'ve read the task &rarr; See the assets</button></div></div>';
+  $('stage').innerHTML = h; $('nx').onclick = function () { next(2, 'read'); };
+}
+
+function stageAssets() {
+  var t = S.task, tree = {};
+  t.assets.forEach(function (a) { var parts = a.path.split('/'), n = tree; for (var i = 0; i < parts.length - 1; i++) n = n[parts[i]] = n[parts[i]] || {}; (n.__files = n.__files || []).push(a); });
+  function draw(n, depth) {
+    var h = '';
+    Object.keys(n).filter(function (k) { return k !== '__files'; }).sort().forEach(function (k) {
+      h += '<details' + (depth < 1 ? ' open' : '') + '><summary>' + esc(k) + '</summary>' + draw(n[k], depth + 1) + '</details>'; });
+    (n.__files || []).forEach(function (a) { h += '<button class="file" data-a="' + esc(a.id) + '">' + esc(a.path.split('/').pop()) + '</button>'; });
+    return h;
+  }
+  $('stage').innerHTML = '<div class="assets"><div class="card tree" id="tree">' + draw(tree, 0) + '</div><div class="card viewer" id="viewer">' +
+    '<p class="muted">Choose a file on the left to read it. These are the files the analyst had for this task.</p></div></div>' +
+    '<div class="row" style="margin-top:14px"><span class="spacer"></span><button class="primary" id="nx">Done with the assets &rarr; Read the marking checklist</button></div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-a]'), function (b) { b.onclick = function () { showAsset(b.getAttribute('data-a')); }; });
+  $('nx').onclick = function () { next(3, 'assets'); };
+}
+function showAsset(id) {
+  var a = S.task.assets.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+  Array.prototype.forEach.call(document.querySelectorAll('.file'), function (b) { b.classList.toggle('on', b.getAttribute('data-a') === id); });
+  var v = $('viewer'), head = '<h3>' + esc(a.path.split('/').pop()) + '</h3><div class="small muted" style="margin-bottom:8px">' + esc(a.path) + ' · ' + (a.bytes < 1e6 ? Math.max(1, Math.round(a.bytes / 1e3)) + ' KB' : (a.bytes / 1e6).toFixed(1) + ' MB') + '</div>';
+  if (a.available === false) { v.innerHTML = head + '<p class="muted">This file is not uploaded yet.</p>'; return; }
+  var body = '';
+  if (a.kind === 'text') { v.innerHTML = head + '<p class="muted">Loading…</p>';
+    call('getText', S.token, S.task.id, a.id).then(function (s) { v.innerHTML = head + '<pre class="text">' + esc(s) + '</pre>'; }, function (e) { v.innerHTML = head + '<p class="err">' + esc(e) + '</p>'; }); return; }
+  if (a.kind === 'file' && a.download) { v.innerHTML = head + '<p class="muted">Loading…</p>';
+    call('getFile', S.token, S.task.id, a.id).then(function (f) { showSheet(v, head, f); }, function (e) { v.innerHTML = head + '<p class="err">' + esc(e) + '</p>'; }); return; }
+  if (a.mode === 'drive') body = '<iframe src="' + esc(a.preview) + '" allow="autoplay" title="' + esc(a.path) + '"></iframe>';
+  else if (a.kind === 'video') body = '<video controls preload="metadata" src="' + esc(a.url) + '"></video>';
+  else if (a.kind === 'audio') body = '<audio controls preload="metadata" src="' + esc(a.url) + '"></audio>';
+  else if (a.kind === 'image') body = '<img alt="' + esc(a.path) + '" src="' + esc(a.url) + '">';
+  if (a.download) body += '<p style="margin-top:10px"><a href="' + esc(a.download) + '" style="color:var(--accent)" download>Download</a></p>';
+  v.innerHTML = head + body;
+}
+
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!loadXlsx.p) loadXlsx.p = new Promise(function (res, rej) {
+    var sc = document.createElement('script'); sc.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    sc.onload = function () { window.XLSX ? res(window.XLSX) : rej('no viewer'); }; sc.onerror = function () { loadXlsx.p = null; rej('no viewer'); };
+    document.head.appendChild(sc);
+  });
+  return loadXlsx.p;
+}
+function showSheet(v, head, f) {
+  var bin = atob(f.b64), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  var dl = '<p style="margin-top:10px"><a href="' + url + '" download="' + esc(f.name) + '" style="color:var(--accent)">Download ' + esc(f.name) + '</a></p>';
+  v.innerHTML = head + '<p class="muted">Opening the spreadsheet…</p>' + dl;
+  loadXlsx().then(function (X) {
+    var wb = X.read(bytes, { type: 'array' }), tabs = '';
+    wb.SheetNames.forEach(function (n, i) { tabs += '<button class="tab' + (i ? '' : ' on') + '" data-sh="' + i + '">' + esc(n) + '</button>'; });
+    v.innerHTML = head + '<div class="tabs sheettabs">' + tabs + '</div><div class="sheet" id="sheetbody"></div>' + dl;
+    function pick(i) {
+      Array.prototype.forEach.call(v.querySelectorAll('[data-sh]'), function (b) { b.classList.toggle('on', +b.getAttribute('data-sh') === i); });
+      $('sheetbody').innerHTML = X.utils.sheet_to_html(wb.Sheets[wb.SheetNames[i]], { header: '', footer: '' });
+    }
+    Array.prototype.forEach.call(v.querySelectorAll('[data-sh]'), function (b) { b.onclick = function () { pick(+b.getAttribute('data-sh')); }; });
+    pick(0);
+  }, function () { v.innerHTML = head + '<p class="muted">The in-page viewer could not load. Download the file to open it.</p>' + dl; });
+}
+
+function stageChecklist() {
+  var t = S.task, h = '<div class="card"><p>These are the points we would mark the analyst\'s work on. For each one, tell us how important it is ' +
+    '(1 = barely matters, 5 = critical), whether missing it should fail the work (essential), and anything you would change. ' +
+    'The suggested values are ours; change them freely. Where a point depends on your team\'s judgment, the details include a question for you.</p>' +
+    '<div class="small muted" id="cprog"></div></div>';
+  var stepTitle = {}; t.turns.forEach(function (m) { if (m.step) { var k = 'S' + m.step.slice(1, 3); stepTitle[k] = stepTitle[k] || m.text.split('\n')[0].slice(0, 80); } });
+  var last = null;
+  t.checklist.forEach(function (c) {
+    var g = c.step && /^S\d\d$/.test(c.step) ? 'Turn ' + (+c.step.slice(1)) + ': "' + (stepTitle[c.step] || '') + '"' : (c.step === 'session' ? 'The whole session' : null);
+    if (g && g !== last) { h += '<div class="group">' + esc(g) + '</div>'; last = g; }
+    h += critCard(c);
+  });
+  h += '<div class="row" style="margin-top:14px"><span class="spacer"></span><button class="primary" id="nx">Next &rarr; Give your opinion</button></div>';
+  $('stage').innerHTML = h; updProg();
+  t.checklist.forEach(function (c) { bindCrit(c); });
+  $('nx').onclick = function () { next(4); };
+}
+function cur(c) { var s = S.task.saved.criteria[c.id] || {}; return {
+  imp: String(s.revised_importance || c.importance), ess: s.essential === undefined || s.essential === '' ? !!c.essential : String(s.essential).toUpperCase() === 'TRUE',
+  comment: s.comment || '', rc: parseJ(s.rule_choice), rs: parseJ(s.rule_status), rv: parseJ(s.rule_severity), rk: parseJ(s.rule_comment), saved: !!S.task.saved.criteria[c.id] }; }
+function parseJ(s) { try { return s ? JSON.parse(s) : {}; } catch (e) { return {}; } }
+function critCard(c) {
+  var v = cur(c), t = S.task, h = '<div class="card crit" id="c_' + esc(c.id) + '"><div class="head"><span class="cid">' + esc(c.id) + '</span><h3>' + esc(c.title) + '</h3>' +
+    '<span class="pill">' + esc(c.kind) + '</span><span class="spacer"></span><span class="saved" id="sv_' + esc(c.id) + '">' + (v.saved ? '&#10003; Saved' : '') + '</span></div>' +
+    '<p>' + esc(c.requirement) + '</p><div class="row"><span class="small muted">Importance</span><span class="imp row" role="radiogroup" aria-label="Importance">';
+  for (var i = 1; i <= 5; i++) h += '<button data-imp="' + i + '" aria-pressed="' + (v.imp === String(i)) + '" class="' + (v.imp === String(i) ? 'sel' : '') + '">' + i + '</button>';
+  h += '</span><span class="small muted">suggested ' + c.importance + '</span><span class="spacer"></span><label class="row small"><input type="checkbox" data-ess ' + (v.ess ? 'checked' : '') + '> Essential (missing it fails the work)</label>' +
+    '<button data-ok title="Save the values shown">Looks right</button></div>';
+  h += '<details class="more"><summary>Details' + (c.rules.length ? ' and ' + c.rules.length + ' question' + (c.rules.length > 1 ? 's' : '') + ' for you' : '') + '</summary><dl class="kv">';
+  Object.keys(c.details).forEach(function (k) { h += '<dt>' + esc(k) + '</dt><dd>' + esc(c.details[k]) + '</dd>'; });
+  h += '</dl>';
+  c.rules.forEach(function (rid) {
+    var r = t.rules[rid]; if (!r) return;
+    h += '<div class="rule"><div class="small muted">Question for your team (' + esc(rid) + ')</div><h3>' + esc(r.title) + '</h3><p>' + esc(r.situation) + '</p>' +
+      (r.in_this_task ? '<p><b>In this task:</b> ' + esc(r.in_this_task) + '</p>' : '') +
+      '<div class="small muted" style="margin:6px 0 2px">Your answer</div>';
+    r.options.concat(['Other (write in the comment)']).forEach(function (o, k) {
+      var val = String.fromCharCode(65 + k) + '. ' + o;
+      h += '<label class="opt"><input type="radio" name="r_' + esc(c.id) + '_' + esc(rid) + '" data-rule="' + esc(rid) + '" value="' + esc(val) + '" ' + (v.rc[rid] === val ? 'checked' : '') + '> ' + esc(val) + '</label>';
+    });
+    h += '<div class="row" style="margin-top:6px"><label class="small">Should this be a fixed rule? <select data-rs="' + esc(rid) + '">' + opts(['', 'mandatory', 'preferred', 'optional', 'context-dependent'], v.rs[rid]) +
+      '</select></label><label class="small">If an analyst gets it wrong, how serious is that? <select data-rv="' + esc(rid) + '">' + opts(['', 'fatal', 'major', 'minor'], v.rv[rid]) + '</select></label></div>';
+    var ex = (t.examples || {})[rid];
+    if (ex && ex.length) ex.forEach(function (e) {
+      h += '<div class="small muted" style="margin-top:8px">' + esc(e.caption) + '</div><div class="ex">' + e.panels.map(function (p) {
+        return '<figure><img alt="' + esc(p.label) + '" src="' + esc(p.src) + '"><figcaption>' + esc(p.label) + '</figcaption></figure>'; }).join('') + '</div>'; });
+    h += '</div>';
+  });
+  h += '</details><label class="f">Comment on this point (optional)</label><textarea data-cm>' + esc(v.comment) + '</textarea></div>';
+  return h;
+}
+function opts(list, sel) { return list.map(function (o) { return '<option' + (o === (sel || '') ? ' selected' : '') + ' value="' + esc(o) + '">' + (o || '—') + '</option>'; }).join(''); }
+function bindCrit(c) {
+  var root = $('c_' + c.id);
+  var collect = function () {
+    var imp = root.querySelector('[data-imp].sel'), rc = {}, rs = {}, rv = {};
+    Array.prototype.forEach.call(root.querySelectorAll('[data-rule]:checked'), function (x) { rc[x.getAttribute('data-rule')] = x.value; });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-rs]'), function (x) { if (x.value) rs[x.getAttribute('data-rs')] = x.value; });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-rv]'), function (x) { if (x.value) rv[x.getAttribute('data-rv')] = x.value; });
+    return { revised_importance: imp ? imp.getAttribute('data-imp') : String(c.importance), essential: root.querySelector('[data-ess]').checked ? 'TRUE' : 'FALSE',
+             comment: root.querySelector('[data-cm]').value, rule_choice: JSON.stringify(rc), rule_status: JSON.stringify(rs), rule_severity: JSON.stringify(rv), rule_comment: '{}' };
+  };
+  var save = function (delay) {
+    clearTimeout(S.saveTimers[c.id]); $('sv_' + c.id).textContent = 'Saving…';
+    S.saveTimers[c.id] = setTimeout(function () {
+      var f = collect();
+      call('saveCriterion', S.token, S.task.id, c.id, f).then(function (r) {
+        S.task.saved.criteria[c.id] = f; $('sv_' + c.id).innerHTML = '&#10003; Saved'; updProg();
+      }, function (e) { $('sv_' + c.id).textContent = 'Not saved'; fail(e); });
+    }, delay || 0);
+  };
+  Array.prototype.forEach.call(root.querySelectorAll('[data-imp]'), function (b) { b.onclick = function () {
+    Array.prototype.forEach.call(root.querySelectorAll('[data-imp]'), function (x) { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); }); save(); }; });
+  root.querySelector('[data-ess]').onchange = function () { save(); };
+  root.querySelector('[data-ok]').onclick = function () { save(); };
+  root.querySelector('[data-cm]').oninput = function () { save(900); };
+  Array.prototype.forEach.call(root.querySelectorAll('[data-rule],[data-rs],[data-rv]'), function (x) { x.onchange = function () { save(); }; });
+}
+function updProg() { var t = S.task, n = Object.keys(t.saved.criteria).length; var el = $('cprog'); if (el) el.textContent = n + ' of ' + t.checklist.length + ' points reviewed'; }
+
+function stageOpinion() {
+  var o = S.task.saved.opinion || {};
+  var q = function (k, label, fb, fbLabel) {
+    return '<h2>' + label + '</h2><div class="row" role="radiogroup">' + ['Yes', 'Partly', 'No'].map(function (x) {
+      return '<button data-op="' + k + '" data-v="' + x + '" class="' + (o[k] === x ? 'sel' : '') + '" aria-pressed="' + (o[k] === x) + '">' + x + '</button>'; }).join('') +
+      '</div><label class="f">' + fbLabel + '</label><textarea data-fb="' + fb + '">' + esc(o[fb] || '') + '</textarea>';
+  };
+  $('stage').innerHTML = '<div class="card">' +
+    q('task_valid', 'Is this a fair, realistic task for an analyst at your fund?', 'task_feedback', 'Why? What would you change about the task, its material or its instructions?') +
+    q('rubric_valid', 'Does the marking checklist judge the work the way you would?', 'rubric_feedback', 'Why? What is missing, wrong or weighted badly?') +
+    '<div class="row" style="margin-top:14px"><span class="saved" id="opsv"></span><span class="spacer"></span><button class="primary" id="fin">Save and return to all tasks</button></div></div>';
+  var save = function (delay) {
+    clearTimeout(S.saveTimers.op); $('opsv').textContent = 'Saving…';
+    S.saveTimers.op = setTimeout(function () {
+      var f = {}; Array.prototype.forEach.call(document.querySelectorAll('[data-op].sel'), function (b) { f[b.getAttribute('data-op')] = b.getAttribute('data-v'); });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-fb]'), function (x) { f[x.getAttribute('data-fb')] = x.value; });
+      call('saveOpinion', S.token, S.task.id, f).then(function () { S.task.saved.opinion = Object.assign(S.task.saved.opinion || {}, f); $('opsv').innerHTML = '&#10003; Saved'; }, fail);
+    }, delay || 0);
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-op]'), function (b) { b.onclick = function () {
+    var k = b.getAttribute('data-op'); Array.prototype.forEach.call(document.querySelectorAll('[data-op="' + k + '"]'), function (x) { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); }); save(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-fb]'), function (x) { x.oninput = function () { save(900); }; });
+  $('fin').onclick = function () { save(); setTimeout(showHome, 400); };
+}
+
+// ------------------------------------------------------------------ suggest a task
+function showSuggest() {
+  var f = [['work_ai_struggles_with', 'What investment work does AI do badly for you today?', true],
+           ['inputs', 'What do you start from (MIS, decks, data room, emails, notes)?', false],
+           ['tools', 'Which tools do you use for it (Excel, CRM, AI tools)?', false],
+           ['expected_output', 'What should the finished result be?', true],
+           ['how_you_judge_a_good_result', 'How do you tell a good result from a weak one?', true],
+           ['notes', 'Anything else (an example, a link, how often this comes up)', false]];
+  $('app').innerHTML = '<button class="link" id="back">&larr; All tasks</button><div class="card" style="margin-top:10px"><h1>Suggest a task</h1>' +
+    '<p class="muted">Tell us about investment work where AI tools let you down. We use these to build the next tasks.</p>' +
+    f.map(function (x) { return '<label class="f" for="s_' + x[0] + '">' + esc(x[1]) + (x[2] ? ' *' : '') + '</label><textarea id="s_' + x[0] + '"></textarea>'; }).join('') +
+    '<div class="row" style="margin-top:14px"><button class="primary" id="send">Send suggestion</button><span class="err" id="err"></span></div></div>';
+  $('back').onclick = showHome;
+  $('send').onclick = function () {
+    var d = {}; f.forEach(function (x) { d[x[0]] = $('s_' + x[0]).value; });
+    call('suggestTask', S.token, d).then(function () { toast('Thank you, your suggestion is saved.'); showHome(); }, function (e) { $('err').textContent = e; });
+  };
+}
+
+// ------------------------------------------------------------------ start
+try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.token) { S.token = s.token; S.name = s.name; } } catch (e) {}
+if (S.token) showHome(); else showLogin();
+})();
+</script>
+</body>
+</html>
